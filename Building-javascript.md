@@ -49,9 +49,11 @@ const document = typeof window !== undefined ? window.document : new jsdom.JSOM(
 
 ```json
 {
+    // ...
     "browser": {
         "jsdom": false
     }
+    // ...
 }
 ```
 
@@ -66,8 +68,8 @@ const document = typeof window !== undefined ? window.document : undefined;
 Node is also a first class output. Specifying the `cjs` format, RNA will automatically target the `node` platform, converting every `import` statements to `require` invokations.
 
 ```sh
-$ npx rna build src/index.js --output public/index.js --format cjs --platform node
-$ yarn rna build src/index.js --output public/index.js --format cjs --platform node
+$ npx rna build src/index.js --output public/index.js --format cjs
+$ yarn rna build src/index.js --output public/index.js --format cjs
 ```
 
 **input**
@@ -82,7 +84,6 @@ const document = typeof window !== undefined ? window.document : new jsdom.JSOM(
 
 ```javascript
 const jsdom = require('jsdom');
-
 const document = typeof window !== undefined ? window.document : new jsdom.JSOM().window.document;
 ```
 
@@ -95,80 +96,15 @@ $ yarn rna build src/index.js --output public/index.js --format esm --platform n
 
 ## Modules resolution
 
-Esbuild supports both the old fashioned `main` fields as well the `exports` field using a Node-like resolution algorithm.  
-
-### Using exports field
-
-When a module defines conditions as follow in the package.json:
-
-```json
-{
-    "type": "module",
-    "exports": {
-        "browser": "path/to/browser/index.js",
-        "require": "path/to/cjs/index.cjs",
-        "default": "path/to/esm/index.js"
-    }
-}
-```
-
-Esbuild will
-* resolve to `exports.browser` if `--platform browser`
-* resolve to `exports.require` if `--format cjs`
-* resolve to `exports.default` otherwise
-
-### Using main fields
-
-When a module defines entrypoints as follow in the package.json:
-
-```json
-{
-    "main": "path/to/cjs/index.js",
-    "module": "path/to/esm/index.js",
-    "browser": "path/to/browser/index.js"
-}
-```
-
-Esbuild will
-* resolve to `browser` if `--platform browser`
-* resolve to `main` if `--format cjs`
-* resolve to `module` if defined
-* resolve to `main` otherwise
-
-Read more about the [esbuild resolution algorithm](https://esbuild.github.io/api/#conditions) and [node specifications](https://nodejs.org/api/packages.html).
+TODO
 
 ## Code splitting
 
-Dynamic imports and URL assets can be used to split the code into multiple chunks that are loaded on demand. This is useful for loading pages on routing or for importing that large image manipulation library.
+TODO
 
-For example:
+## Optimizations
 
-**app.js**
-
-```js
-import { route } from 'router';
-import { render } from 'view';
-
-route('/profile', async () => {
-    const { Profile } = await import('./pages/Profile.js');
-    render(Profile);
-});
-```
-
-**Profile.js**
-
-```js
-import { render } from 'view';
-
-export function Profile() {
-    render('Hello world');
-}
-```
-
-The build step of this app will generate 3 chunks:
-* **vendors.js** that includes the `view` dependency
-* **entrypoint.js** that imports **vendors.js** and includes `router` dependency and **app.js** source 
-* **chunk.js** that imports **vendors.js** and includes **Profile.js** source 
+TODO
 
 ## TypeScript
 
@@ -210,12 +146,14 @@ const response = await fetch('/data.json');
 if (process.env.NODE_ENV !== 'production') {
     console.log('DEBUG', response);
 }
+...
 ```
 
 **Output**
 
 ```javascript
 const response = await fetch('/data.json');
+...
 ```
 
 The console statement will be removed because of dead code elimination. 
@@ -236,6 +174,7 @@ Accordingly to its [concepts](./Concepts), RNA encourages and supports for asset
 const IMAGE_URL = new URL('./assets/logo.png', import.meta.url).href;
 const response = await fetch(IMAGE_URL);
 const blob = await response.blob();
+...
 ```
 
 This kind of reference is natively supported by browser and Node. During the build, RNA will convert those references to esbuild's imports statements in order to correctly update the path for distribution files.
@@ -262,7 +201,7 @@ render(<div>Hello world!</div>, document.body);
 ```javascript
 import { render, h } from '@chialab/dna';
 
-render(h('div', null, 'Hello world!'), document.body);
+render(h('div', nullm, 'Hello world!'), document.body);
 ```
 
 <div class="note">
@@ -283,6 +222,7 @@ $ yarn add -D @chialab/esbuild-plugin-babel
 ```
 
 This will install Babel core packages, its [env preset](https://babeljs.io/docs/en/babel-preset-env) and an adapter for esbuild. You can configure the output using a [browserslist query](https://babeljs.io/docs/en/babel-preset-env#browserslist-integration) or specifying a Babel's [config file](https://babeljs.io/docs/en/config-files) in the root of your project.
+```
 
 ---
 
@@ -307,22 +247,13 @@ We also provide our configuration preset:
 $ npm i -D @chialab/eslint-config
 ```
 
-**.eslintrc.json for JavaScript projects**
+**.eslintrc.json**
 
 ```json
 {
     "extends": [
         "@chialab/eslint-config/javascript"
-    ]
-}
-```
-
-**.eslintrc.json for TypeScript projects**
-
-```json
-{
-    "extends": [
-        "@chialab/eslint-config/typescript"
+        // "@chialab/eslint-config/typescript"
     ]
 }
 ```
@@ -330,105 +261,15 @@ $ npm i -D @chialab/eslint-config
 Also, do not forget to install the linter extension for your IDE:
 * [VSCode](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint)
 
+
 ### Tagged templates
 
-Template Strings came with ES2015. They can be used to interpolate texts but also to execute more complex string manipulation using a "tag":
-
-```js
-return tag`Hello ${name || 'world'}!`;
-```
-
-Since then, a lot of libraries, such as `lit-html` and `uhtml`, have been released to generate views using Tagged Templates.  
-Tagged Templates are similar to JSX: they have typings support, colorized syntax, autocomplete, hints and more but they are 100% standard JavaScript, so they don't need a transpilation step before landing the browser.
-
-Furthermore, the [htm](https://github.com/developit/htm) module can be used to bring Tagged Templates support to those libraries that export the JSX pragma only:
-
-```js
-import React from 'react';
-import ReactDOM from 'react-dom';
-import htm from 'htm';
-
-const html = htm.bind(React.createElement);
-ReactDOM.render(html`<a href="/">Hello!</a>`, document.body);
-```
+TODO
 
 ### JSDoc typechecking
 
-You don't need TypeScipt to typecheck JavaScript, or better to say, you can use the `typescript` module to check JavaScript syntax without using its syntax.  
-Since version 4, TypeScript improved JSDoc support and its compiler can now check JavaScript sources as well as generate `.d.ts` declarations.
-
-**tsconfig.json**
-
-```json
-{
-    "compilerOptions": {
-        "allowJs": true,
-        "checkJs": true
-    },
-    "include": [
-        "src/**/*.ts",
-        "src/**/*.js"
-    ]
-}
-```
-
-**index.ts**
-
-```typescript
-function sum(a: number, b: number) {
-    return a + b;
-}
-```
-
-**index.js** (equivalent)
-
-```js
-/**
- * @param {number} a
- * @param {number} b
- */
-function sum(a, b) {
-    return a + b;
-}
-```
-
-The pros of this solution is that you can skip the transpilation step if you are using standard JavaScript while still performing a typecheck, the cons are a more verbose syntax and the lack of TypeScript features such as decorators.
+TODO
 
 ### Type imports
 
-During the build step, esbuild removes type references and it is smart enough to detect side effects imports, but sometimes circular dependencies can cause imports order and dead code elimination issues.
-
-Since version 4, TypeScript introduced the `import type` statement that instructs the bundlers how a reference is used.  
-It is recommended to use this feature to import interfaces, types and references used as type only.
-
-For example:
-
-**Parent.js**
-
-```typescript
-import { Child } from './Child';
-
-export class Parent {
-    children: Child[] = [];
-
-    addChild(name: string) {
-        this.children.push(new Child(name, this));
-    }
-}
-```
-
-**Child.js**
-
-```typescript
-import type { Parent } from './Parent';
-
-export class Child {
-    name: string;
-    parent: Parent;
-
-    constructor(name: string, parent: Parent) {
-        this.name = name;
-        this.parent = parent;
-    }
-}
-```
+TODO
