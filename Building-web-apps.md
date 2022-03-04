@@ -42,8 +42,8 @@ or external:
 External files are regularly bundled, while inline scripts are loaded and builded as virtual modules. At the end, the will both result in externally loaded `esm` modules and `es2017` target:
 
 ```html
-<script type="module" src="js/inline-XXXXXX.js"></script>
-<script type="module" src="js/index-XXXXXX.js"></script>
+<script type="module" src="inline-XXXXXX.js"></script>
+<script type="module" src="index-XXXXXX.js"></script>
 ```
 
 **Plain scripts** can also be inlined:
@@ -83,7 +83,7 @@ For example:
 will output
 
 ```html
-<link rel="stylesheet" href="style/style-XXXXX.css">
+<link rel="stylesheet" href="style-XXXXX.css">
 
 <style>
     body { margin: 0; padding: 0 };
@@ -108,13 +108,13 @@ Browsers have various support for favicons and *added-to-home* websites. If a `r
 becomes
 
 ```html
-<link rel="icon" sizes="16x16" href="icons/favicon-16x16.png">
-<link rel="icon" sizes="32x32" href="icons/favicon-32x32.png">
-<link rel="icon" sizes="48x48" href="icons/favicon-48x48.png">
-<link rel="shortcut icon" href="icons/favicon-196x196.png">
-<link rel="icon" sizes="196x196" href="icons/favicon-196x196.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-<link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-icon-ipad.png">
+<link rel="icon" sizes="16x16" href="favicon-16x16.png">
+<link rel="icon" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" sizes="48x48" href="favicon-48x48.png">
+<link rel="shortcut icon" href="favicon-196x196.png">
+<link rel="icon" sizes="196x196" href="favicon-196x196.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-ipad.png">
 ```
 
 You can also instruct RNA to generate iOS launch screens using the icon by adding the `apple-touch-startup-image` to the rel list:
@@ -126,13 +126,13 @@ You can also instruct RNA to generate iOS launch screens using the icon by addin
 adds
 
 ```html
-<link rel="apple-touch-startup-image" media="..." href="icons/apple-launch-iphonex.png">
-<link rel="apple-touch-startup-image" media="..." href="icons/apple-launch-iphone8.png">
-<link rel="apple-touch-startup-image" media="..." href="icons/apple-launch-iphone8-plus.png">
-<link rel="apple-touch-startup-image" media="..." href="icons/apple-launch-iphone5.png">
-<link rel="apple-touch-startup-image" media="..." href="icons/apple-launch-ipadair.png">
-<link rel="apple-touch-startup-image" media="..." href="icons/apple-launch-ipadpro10.png">
-<link rel="apple-touch-startup-image" media="..." href="icons/apple-launch-ipadpro12.png">
+<link rel="apple-touch-startup-image" media="..." href="apple-launch-iphonex.png">
+<link rel="apple-touch-startup-image" media="..." href="apple-launch-iphone8.png">
+<link rel="apple-touch-startup-image" media="..." href="apple-launch-iphone8-plus.png">
+<link rel="apple-touch-startup-image" media="..." href="apple-launch-iphone5.png">
+<link rel="apple-touch-startup-image" media="..." href="apple-launch-ipadair.png">
+<link rel="apple-touch-startup-image" media="..." href="apple-launch-ipadpro10.png">
+<link rel="apple-touch-startup-image" media="..." href="apple-launch-ipadpro12.png">
 ```
 
 ## Web manifest
